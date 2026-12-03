@@ -2,7 +2,7 @@ from dead_zone_acquisition import acquire_dead_zone
 from dead_zone_plot import (load_dead_zone, print_statistics,
                             plot_dead_zone_runs, plot_dead_zone_summary)
 
-SERIAL_PORT = '/dev/ttyACM0'   # select port (e.g. 'COM4' on Windows)
+SERIAL_PORT = '/dev/ttyACM0'
 BAUD_RATE = 115200
 NUM_RUNS = 5                   # how many measurements to take
 

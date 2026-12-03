@@ -1,10 +1,49 @@
 #include <ArduinoMotorCarrier.h>
 
-#define MOTOR_DUTY 30
-#define RUN_TIME_MS 400   // measured time for 1 output rev at this duty
-#define NUM_REVS 1
+#define NUM_TESTS   5
+#define MOTOR_DUTY  27
+#define NUM_REVS    2
+#define RUN_TIME_MS (NUM_REVS*400)   // measured time for 1 output rev at this duty
 
-bool done = false;
+bool done       = false;
+long total_cnts = 0;
+
+void motor_test(int test_num)
+{
+  M2.setDuty(0);
+  encoder2.resetCounter(0);
+  delay(500);
+
+  Serial.print("\nTest ");
+  Serial.println(test_num);
+
+  unsigned long start = millis();
+  M2.setDuty(MOTOR_DUTY);
+
+  while (millis() - start < RUN_TIME_MS)
+  {
+    controller.ping();
+    delay(10);
+  }
+
+  M2.setDuty(0);
+  delay(500);
+
+  long count = encoder2.getRawCount();
+  if (count < 0) count = -count;
+
+  float CNT_PER_REV = float(count) / NUM_REVS;
+  total_cnts += count;
+
+  Serial.print("total count: ");
+  Serial.println(count);
+
+  Serial.print("count per output revolution: ");
+  Serial.println(CNT_PER_REV, 2);
+
+  delay(1000);
+
+}
 
 void setup() {
   Serial.begin(115200);
@@ -19,30 +58,23 @@ void setup() {
   delay(500);
 
   M2.setDuty(0);
-  encoder2.resetCounter(0);
 
   Serial.println("Starting rotation...");
-  unsigned long start = millis();
-  M2.setDuty(MOTOR_DUTY);
+  
+  for (int i = 1; i <= NUM_TESTS; i++) motor_test(i);
 
-  while (millis() - start < RUN_TIME_MS) {
-    controller.ping();   // keep the carrier alive
-    delay(10);
-  }
+  float average = (float)total_cnts / (NUM_TESTS * NUM_REVS);
 
-  M2.setDuty(0);
-  delay(500);            // let it coast to a stop
-  long total = encoder2.getRawCount();
-  if (total < 0) total = -total;
+  Serial.println("\n========== RESULTS ==========");
 
+  Serial.print("Number of tests: ");
+  Serial.println(NUM_TESTS);
 
-  Serial.print("Total count: ");
-  Serial.println(total);
-  Serial.print("Counts per output rev: ");
-  Serial.println((float)total / NUM_REVS);
+  Serial.print("Average counts per output revolution: ");
+  Serial.println(average, 2);
+
+  Serial.println("=============================");
+
 }
 
-void loop() {
-  M2.setDuty(0);
-  controller.ping();
-}
+void loop() {}

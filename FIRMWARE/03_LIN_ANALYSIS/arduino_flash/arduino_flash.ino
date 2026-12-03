@@ -2,51 +2,71 @@
 
 #define DUTY_MAX 100
 #define DUTY_MIN -100
-#define CNT_PER_REV 48
+#define CNT_PER_REV 1200
 #define STEP 5
-#define SAMPLES 25
+#define SAMPLES 5
+#define SETTLE_TIME     1000
+#define SAMPLE_INTERVAL 250
 
-unsigned long time = 0;
 unsigned long init_time = 0;
 float RPM = 0;
 
-void setup() 
+void setup()
 {
   Serial.begin(115200);
-  if(controller.begin())
-    Serial.print("OK");
-  else
+  while (!Serial);
+  delay(1000);
+
+  if (!controller.begin())
   {
     Serial.print("Init error");
-    while(1);
+    while (1);
   }
   controller.reboot();
   delay(500);
 
-  M2.setDuty(-100);
-  delay(1500);
-
+  M2.setDuty(0);
   encoder2.resetCounter(0);
+
   init_time = millis();
 
-  for(int d = -DUTY_MIN; d <= DUTY_MAX; d += STEP) {
+  for (int d = DUTY_MIN; d <= DUTY_MAX; d += STEP)
+  {
     M2.setDuty(d);
 
-    for (int j = 0; j < SAMPLES; j++) { // 25 measurements for each duty
+    unsigned long settle_start = millis();
+    while (millis() - settle_start < SETTLE_TIME)
+    {
+      controller.ping();
+      delay(10);
+    }
+
+    long prev_count = encoder2.getRawCount();
+    unsigned long prev_time = millis();
+
+    for (int j = 0; j < SAMPLES; j++)
+    {
+      delay(SAMPLE_INTERVAL);
       controller.ping();
 
-      time = millis();
-      RPM = (encoder1.getCountPerSecond() * 60) / CNT_PER_REV;
-      
-      Serial.print(time - init_time);
+      long count = encoder2.getRawCount();
+      unsigned long now = millis();
+
+      RPM = (float)(count - prev_count) / ((now - prev_time) / 1000.0f)
+            * 60.0f / CNT_PER_REV;
+
+      prev_count = count;
+      prev_time = now;
+
+      Serial.print(now - init_time);
       Serial.print(",");
       Serial.print(d);
       Serial.print(",");
       Serial.println(RPM);
-
-      while ((millis() - time) < 150) {}
     }
   }
+
+  M2.setDuty(0);
 }
 
 void loop() {}
