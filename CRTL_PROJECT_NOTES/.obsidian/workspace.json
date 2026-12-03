@@ -27,12 +27,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Duty.md",
+                "file": "Count Per Revolution.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Duty"
+              "title": "Count Per Revolution"
             }
           }
         ],
@@ -205,8 +205,12 @@
   },
   "active": "c2ff0f511a45ffc6",
   "lastOpenFiles": [
-    "Count Per Revolution.md",
+    "Course Project.md",
+    "reverse_dead_zone.png",
+    "assets/dead_zone.png",
+    "assets",
     "Duty.md",
+    "Count Per Revolution.md",
     "Welcome.md"
   ]
 }
