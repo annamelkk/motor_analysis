@@ -1,0 +1,11 @@
+run,direction,start_duty,stop_duty
+1,forward,24,13
+1,reverse,25,14
+2,forward,23,15
+2,reverse,28,12
+3,forward,17,14
+3,reverse,28,11
+4,forward,24,12
+4,reverse,25,12
+5,forward,25,13
+5,reverse,25,12

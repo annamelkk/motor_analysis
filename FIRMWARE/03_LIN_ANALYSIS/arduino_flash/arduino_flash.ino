@@ -1,6 +1,8 @@
 #include <ArduinoMotorCarrier.h>
 
-#define CNT_PER_REV 1195 // each encoder count is 7.5 degrees
+#define DUTY_MAX 100
+#define DUTY_MIN -100
+#define CNT_PER_REV 48
 #define STEP 5
 #define SAMPLES 25
 
@@ -21,16 +23,16 @@ void setup()
   controller.reboot();
   delay(500);
 
-  M1.setDuty(-100);
+  M2.setDuty(-100);
   delay(1500);
 
-  encoder1.resetCounter(0);
+  encoder2.resetCounter(0);
   init_time = millis();
 
-  for(int d = -100; d <= 100; d += STEP) {
-    M1.setDuty(d);
+  for(int d = -DUTY_MIN; d <= DUTY_MAX; d += STEP) {
+    M2.setDuty(d);
 
-    for (int j = 0; j < SAMPLES; j++) { //15 measurements for each duty
+    for (int j = 0; j < SAMPLES; j++) { // 25 measurements for each duty
       controller.ping();
 
       time = millis();
@@ -47,30 +49,4 @@ void setup()
   }
 }
 
-void loop() 
-{
-  
-  // M1.setDuty(duty);
-
-  // if (duty >= 100)
-  //   i = -STEP;
-  // else if (duty <= -100)
-  //   i = STEP;
-
-  // duty += i;
-
-  // for (int j = 0; j < SAMPLES; j++) { //15 measurements for each duty
-  //   controller.ping();
-
-  //   time = millis();
-  //   RPM = (encoder1.getCountPerSecond() * 60) / CNT_PER_REV;
-    
-  //   Serial.print(time);
-  //   Serial.print(",");
-  //   Serial.print(duty);
-  //   Serial.print(",");
-  //   Serial.println(RPM);
-
-  //   while ((millis() - time) < 100) {}
-  // }
-}
+void loop() {}
