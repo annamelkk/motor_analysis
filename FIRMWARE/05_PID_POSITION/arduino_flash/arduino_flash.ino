@@ -1,76 +1,76 @@
 #include <ArduinoMotorCarrier.h>
 
-#define CNT_PER_REV 1195 // each encoder count is 7.5 degrees
-#define STEP 5
-#define SAMPLES 25
+#define T_SWITCH 5000     // ms between target switches
+#define dT       5        // sampling time, ms
+#define SWITCH_N 5
 
-unsigned long time = 0;
-unsigned long init_time = 0;
-float RPM = 0;
+#define TARGET_C1 0
+#define TARGET_C2 230     // counts (about 69 degrees)
 
-void setup() 
+// gains in % duty per count (wn = 20 rad/s, zeta = 1, p = 10 rad/s)
+#define K_P 1.5
+#define K_I 0.5
+#define K_D 0.032
+
+long target_count[2] = {TARGET_C1, TARGET_C2};
+
+void setup()
 {
   Serial.begin(115200);
-  if(controller.begin())
-    Serial.print("OK");
-  else
+  while (!Serial);
+
+  if (!controller.begin())
   {
-    Serial.print("Init error");
-    while(1);
+    Serial.println("Init error");
+    while (1);
   }
   controller.reboot();
   delay(500);
 
-  M1.setDuty(-100);
-  delay(1500);
+  M2.setDuty(0);
+  encoder2.resetCounter(0);
 
-  encoder1.resetCounter(0);
-  init_time = millis();
+  float integral = 0;
+  long prev_count = 0;
+  unsigned long init_time = millis();
 
-  for(int d = -100; d <= 100; d += STEP) {
-    M1.setDuty(d);
+  for (int i = 0; i < 2 * SWITCH_N; i++)
+  {
+    long target = target_count[i % 2];
 
-    for (int j = 0; j < SAMPLES; j++) { //15 measurements for each duty
+    for (int j = 0; j < T_SWITCH / dT; j++)
+    {
+      unsigned long t = millis();
+
       controller.ping();
 
-      time = millis();
-      RPM = (encoder1.getCountPerSecond() * 60) / CNT_PER_REV;
+      long count = encoder2.getRawCount();
+      float error = target - count;
       
-      Serial.print(time - init_time);
-      Serial.print(",");
-      Serial.print(d);
-      Serial.print(",");
-      Serial.println(RPM);
+      if (abs(error) < 20)
+        integral = integral + K_I * error * (dT / 1000.0);
+      else 
+        integral = 0;
+      integral = constrain(integral, -100, 100);       // simple limit
 
-      while ((millis() - time) < 150) {}
+      float velocity = (count - prev_count) / (dT / 1000.0);   // counts/s
+      prev_count = count;
+
+      float duty = K_P * error + integral - K_D * velocity;
+      duty = constrain(duty, -100, 100);
+      M2.setDuty(duty);
+
+      Serial.print(t - init_time);
+      Serial.print(",");
+      Serial.print(target);
+      Serial.print(",");
+      Serial.println(count);
+
+      while (millis() - t < dT) {}
     }
   }
+
+  M2.setDuty(0);
 }
 
-void loop() 
-{
-  
-  // M1.setDuty(duty);
-
-  // if (duty >= 100)
-  //   i = -STEP;
-  // else if (duty <= -100)
-  //   i = STEP;
-
-  // duty += i;
-
-  // for (int j = 0; j < SAMPLES; j++) { //15 measurements for each duty
-  //   controller.ping();
-
-  //   time = millis();
-  //   RPM = (encoder1.getCountPerSecond() * 60) / CNT_PER_REV;
-    
-  //   Serial.print(time);
-  //   Serial.print(",");
-  //   Serial.print(duty);
-  //   Serial.print(",");
-  //   Serial.println(RPM);
-
-  //   while ((millis() - time) < 100) {}
-  // }
-}
+void loop() {}

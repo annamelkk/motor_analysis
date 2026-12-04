@@ -1,5 +1,5 @@
-#define PIN_ECHO  10
-#define PIN_TRIG  11
+#define PIN_ECHO  A3
+#define PIN_TRIG  A2
 
 void setup() {
   Serial.begin(9600);
