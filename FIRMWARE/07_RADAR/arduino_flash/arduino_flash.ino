@@ -12,9 +12,9 @@
 
 // ---------- Controller ----------
 #define dT    10                    // control period, ms
-#define K_P   1.5                  // % duty per count
-#define K_I   0.5                 // % duty per (count*s)
-#define K_D   0.032                 // % duty per (count/s)
+#define K_P   1.15                  // % duty per count
+#define K_I   0.3                 // % duty per (count*s)
+#define K_D   0.02                 // % duty per (count/s)
 #define VEL_N 10                   // velocity averaged over VEL_N samples (50 ms)
 
 // ---------- Ultrasonic ----------
