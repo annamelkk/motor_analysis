@@ -2,9 +2,9 @@
 
 #define DUTY_MAX 100
 #define DUTY_MIN -100
-#define CNT_PER_REV 1200
-#define STEP 5
-#define SAMPLES 5
+#define CNT_PER_REV 1200 // was found previously to be 1199, i hace rounded it up
+#define STEP 5           // step size
+#define SAMPLES 5       // samples per each step
 #define SETTLE_TIME     1000
 #define SAMPLE_INTERVAL 250
 
@@ -30,6 +30,7 @@ void setup()
 
   init_time = millis();
 
+  // for each step SAMPLES amount of samples recorded
   for (int d = DUTY_MIN; d <= DUTY_MAX; d += STEP)
   {
     M2.setDuty(d);
@@ -53,7 +54,8 @@ void setup()
       unsigned long now = millis();
 
       RPM = (float)(count - prev_count) / ((now - prev_time) / 1000.0f)
-            * 60.0f / CNT_PER_REV;
+            * 60.0f / CNT_PER_REV; // (delta(count)/( delta(time)/1000 ) * 60) / CNT_PER_REV
+                                  // converts the differnce between raw counts to count per min then divides with count per rev = RPM
 
       prev_count = count;
       prev_time = now;

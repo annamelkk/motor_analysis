@@ -4,10 +4,11 @@
 #define dT       5        // sampling time, ms
 #define SWITCH_N 5
 
+// using switching mechnism similar to lab 11 for intial PID tuning
 #define TARGET_C1 0
 #define TARGET_C2 230     // counts (about 69 degrees)
 
-// gains in % duty per count (wn = 20 rad/s, zeta = 1, p = 10 rad/s)
+// gains in % duty per count
 #define K_P 1.5
 #define K_I 0.5
 #define K_D 0.032
@@ -36,7 +37,7 @@ void setup()
 
   for (int i = 0; i < 2 * SWITCH_N; i++)
   {
-    long target = target_count[i % 2];
+    long target = target_count[i % 2]; // switch between C1 and C2
 
     for (int j = 0; j < T_SWITCH / dT; j++)
     {
@@ -47,7 +48,7 @@ void setup()
       long count = encoder2.getRawCount();
       float error = target - count;
       
-      if (abs(error) < 20)
+      if (abs(error) < 20) // only use integral control if error is smaller than 20
         integral = integral + K_I * error * (dT / 1000.0);
       else 
         integral = 0;

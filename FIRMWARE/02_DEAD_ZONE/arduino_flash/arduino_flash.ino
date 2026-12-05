@@ -10,10 +10,10 @@
 long measure_at(int duty)
 {
   M2.setDuty(duty);
-  delay(SETTLE_MS);
-  long c0 = encoder2.getRawCount();
-  delay(HOLD_MS);
-  return abs(encoder2.getRawCount() - c0);
+  delay(SETTLE_MS); // wait to reach steady speed
+  long c0 = encoder2.getRawCount(); // count before
+  delay(HOLD_MS); // measurement window
+  return abs(encoder2.getRawCount() - c0); // count since start of measurement
 }
 
 void print_result(int dir, int start_duty, int stop_duty)

@@ -1,8 +1,8 @@
 #include <ArduinoMotorCarrier.h>
 
 #define NUM_TESTS   5
-#define MOTOR_DUTY  27
-#define NUM_REVS    2
+#define MOTOR_DUTY  27  // duty value for testing
+#define NUM_REVS    2 
 #define RUN_TIME_MS (NUM_REVS*400)   // measured time for 1 output rev at this duty
 
 bool done       = false;
@@ -32,6 +32,7 @@ void motor_test(int test_num)
   long count = encoder2.getRawCount();
   if (count < 0) count = -count;
 
+  // count per revolution is the toatl count over the number of revolutions
   float CNT_PER_REV = float(count) / NUM_REVS;
   total_cnts += count;
 
@@ -60,9 +61,10 @@ void setup() {
   M2.setDuty(0);
 
   Serial.println("Starting rotation...");
-  
-  for (int i = 1; i <= NUM_TESTS; i++) motor_test(i);
 
+  // repeat the test NUM_TESTS times
+  for (int i = 1; i <= NUM_TESTS; i++) motor_test(i);
+  
   float average = (float)total_cnts / (NUM_TESTS * NUM_REVS);
 
   Serial.println("\n========== RESULTS ==========");
